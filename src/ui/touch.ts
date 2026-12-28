@@ -17,6 +17,7 @@ import type { InputState, ToolId } from '../contracts';
 import { fingersOf } from '../actor/input';
 import { el } from './dom';
 import { ICON, POWER, TOOL_ICON } from './icons';
+import { t } from './text';
 
 type Kind = 'ask' | 'look' | 'stick' | 'pinch' | 'sun' | 'cast' | 'jump' | 'down' | 'size' | 'far' | 'spent';
 interface Finger { id: number; kind: Kind; x: number; y: number; x0: number; y0: number; px: number; py: number; t0: number; t: number; way: number; mute: boolean }
@@ -50,11 +51,11 @@ export function createTouch(root: HTMLElement, input: InputState, canvas: HTMLEl
   const stick = el('div', { id: 'stick' }, '<i></i>', layer), knob = stick.firstElementChild as HTMLElement;
   const pads = el('div', { id: 'pads' }, '', layer);
   // How big: a line from a small ring to a big one, on its own over the bar of powers and far from the pad: whoever reaches for the size must never hit the power.
-  const size = el('div', { id: 'size', role: 'slider', 'aria-label': 'Size of the powers', 'aria-valuemin': '50', 'aria-valuemax': '200' }, '<i></i><s></s><i></i><u></u><b></b>', layer), sizeKnob = size.children[3] as HTMLElement, sizeText = size.children[4] as HTMLElement;
+  const size = el('div', { id: 'size', role: 'slider', 'aria-label': t('Size of the powers'), 'aria-valuemin': '50', 'aria-valuemax': '200' }, '<i></i><s></s><i></i><u></u><b></b>', layer), sizeKnob = size.children[3] as HTMLElement, sizeText = size.children[4] as HTMLElement;
   // How far away: from his shoulder up to space, one thumb, no steps.
-  const away = el('div', { id: 'away', role: 'slider', 'aria-label': 'Distance: from the shoulder to space', 'aria-orientation': 'vertical', 'aria-valuemin': '0', 'aria-valuemax': '100' }, `${ICON.globe}<s></s>${ICON.person}<u></u>`, layer), awayKnob = away.lastElementChild as HTMLElement;
+  const away = el('div', { id: 'away', role: 'slider', 'aria-label': t('Distance: from the shoulder to space'), 'aria-orientation': 'vertical', 'aria-valuemin': '0', 'aria-valuemax': '100' }, `${ICON.globe}<s></s>${ICON.person}<u></u>`, layer), awayKnob = away.lastElementChild as HTMLElement;
   const pad = (id: string, label: string, icon: string): HTMLElement => el('button', { id, class: 'pad glass', type: 'button', 'aria-label': label, tabindex: '-1' }, icon, pads);
-  const cast = pad('cast', 'Use the power', ''), jump = pad('jump', 'Jump, hold to fly', ICON.jump), down = pad('down', 'Come down', ICON.down);
+  const cast = pad('cast', t('Use the power'), ''), jump = pad('jump', t('Jump, hold to fly'), ICON.jump), down = pad('down', t('Come down'), ICON.down);
 
   const fingers = new Map<number, Finger>(), all = (): Finger[] => [...fingers.values()], of = (...k: Kind[]): Finger | undefined => all().find((f) => k.includes(f.kind));
   let now: TouchState = { zoom: 0, aloft: false, dim: false, quiet: false, live: false, tool: 'meteor' };

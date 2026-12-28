@@ -51,6 +51,7 @@ On a phone the left thumb walks and the right thumb looks. The large button uses
 | `?play` | Skip the title and start on the ground |
 | `?clean` | No interface, for pictures. Best with `?play&clean` |
 | `?q=high`, `medium`, `low`, `auto` | Picture quality. `auto` adapts to your machine |
+| `?lang=en`, `zh`, `ja` | Language: English, Simplified Chinese or Japanese. Without it, the language of the browser decides |
 | `?lean` | Use the cheaper render passes |
 | `?phone` | Treat this computer as a phone |
 | `?seed=7` | Replace chance with a fixed sequence |
@@ -105,7 +106,7 @@ On a phone the left thumb walks and the right thumb looks. The large button uses
 
 ## How it was made
 
-MOTE was directed by Ediz Ege Mercan. The code was written by Claude Opus 5.6 in Claude Code, on 21 to 23 December 2026, over many rounds of playing, looking at pictures and correcting. The source is 26,397 lines of TypeScript and CSS in 137 files, shaders included.
+MOTE was directed by Ediz Ege Mercan. The code was written by Claude Opus 5.6 in Claude Code, on 21 to 23 December 2026, over many rounds of playing, looking at pictures and correcting. Simplified Chinese and Japanese followed on 28 December. The source is 26,620 lines of TypeScript and CSS in 138 files, shaders included.
 
 ## Browser
 

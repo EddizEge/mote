@@ -3,6 +3,7 @@
  * canvas stays black for ever. So the page loads itself once more, with the lightest picture; if that is not enough either, it says so
  * and leaves the next try to the visitor.
  */
+import { t } from '../ui/text';
 import { card, count } from './card';
 
 const put = (key: string, n: number): void => { try { sessionStorage.setItem(key, String(n)); } catch { /* then every loss is the first, see `again` */ } };
@@ -28,8 +29,8 @@ export function sorry(): void {
   document.getElementById('oops')?.remove();
   const box = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button');
   box.id = 'sorry'; box.setAttribute('role', 'alert');
-  p.textContent = 'The graphics chip gave up on the planet. Closing other tabs and programs can help.';
-  b.type = 'button'; b.textContent = 'Try again';
+  p.textContent = t('The graphics chip gave up on the planet. Closing other tabs and programs can help.');
+  b.type = 'button'; b.textContent = t('Try again');
   b.addEventListener('click', () => location.reload());
   box.append(p, b); document.getElementById('ui')!.append(box); b.focus({ preventScroll: true });
 }

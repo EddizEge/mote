@@ -40,15 +40,45 @@
       #tag { position: absolute; left: 50%; top: calc(50% + min(74vw, 900px) * .078 + clamp(20px, 4.4vh, 44px)); width: min(88vw, 640px); margin: 0; transform: translate(-50%, 6px); text-align: center; font: 500 clamp(15px, 1.5vw, 20px)/1.4 system-ui, "Segoe UI", sans-serif; letter-spacing: .01em; text-wrap: balance; text-shadow: 0 1px 3px rgba(2, 4, 12, .7), 0 0 18px rgba(2, 4, 12, .6); opacity: 0; }
       .no-title #mark, .no-title #load, .no-title #tag { display: none; }
       #oops { position: absolute; left: 50%; top: calc(50% + min(74vw, 900px) * .078 + clamp(56px, 10vh, 104px)); transform: translateX(-50%); width: min(86vw, 460px); text-align: center; font: 500 15px/1.5 system-ui, "Segoe UI", sans-serif; color: #cfcac0; }
+      :lang(zh) { --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      :lang(ja) { --cjk: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", sans-serif; }
+      :is(:lang(zh), :lang(ja)) :is(#tag, #oops) { font-family: var(--cjk); letter-spacing: 0; line-height: 1.6; line-break: strict; word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; text-wrap: balance; }
+      :lang(zh) :is(#tag, #oops) { word-break: keep-all; }
+      :lang(ja) :is(#tag, #oops) { font-weight: 400; }
     </style>
     <script>
+      // The language: ?lang= first, then the first one the browser asks for that the game speaks. Traditional Chinese does not count as Chinese here, nor does
+      // the bare "zh" that browsers send along behind it. The words of the first picture stand here, all others in src/ui/text.ts.
+      var WORDS = (function () {
+        var asked = /[?&]lang=([\w-]+)/.exec(location.search), list = asked ? [asked[1]] : navigator.languages || [navigator.language || ''], hant = false, lang = '';
+        for (var i = 0; i < list.length && !lang; i++) {
+          var l = list[i].toLowerCase().replace(/_/g, '-');
+          if (/^zh-(hant|tw|hk|mo)\b/.test(l)) hant = true;
+          else if (/^zh\b/.test(l) && !(l === 'zh' && hant)) lang = 'zh-Hans';
+          else if (/^(ja|en|tr|es)\b/.test(l)) lang = l.slice(0, 2);
+        }
+        if (lang !== 'ja' && lang !== 'zh-Hans') return null; // (Turkish and Spanish visitors read English)
+        document.documentElement.lang = lang;
+        return {
+          'zh-Hans': {
+            view: 'MOTE，一颗小星球', load: '正在生成星球', tag: '一颗有生命的小星球，就在你手里。',
+            gl: 'MOTE 需要 WebGL2，还需要浏览器能调用显卡。在电脑上用新版的 Chrome、Edge、Firefox 或 Safari 打开就行。',
+            oops: '生成星球的时候出了点问题。刷新页面一般就好了。',
+          },
+          ja: {
+            view: '小さな惑星、MOTE', load: '惑星を作っています', tag: '手のひらに息づく、小さな惑星。',
+            gl: 'MOTEにはWebGL2と、ブラウザから使えるGPUが必要です。パソコン版のChrome、Edge、Firefox、Safariの新しいバージョンで遊べます。',
+            oops: '惑星を作っている途中で問題が起きました。読み込み直すと、たいてい直ります。',
+          },
+        }[lang];
+      })();
       if (/[?&](play|clean)\b/.test(location.search)) document.documentElement.classList.add('no-title');
       // A broken start must never be a silent black page.
       addEventListener('error', function (e) {
         if (window.__ready || document.getElementById('oops')) return;
         var gl = /webgl|float|gpu/i.test(e.message || ''), d = document.createElement('p');
         d.id = 'oops';
-        d.textContent = gl ? 'MOTE needs WebGL2 and a graphics card the browser may use. A recent Chrome, Edge, Firefox or Safari on a computer will do.' : 'Something broke while the planet was being made. Reloading usually helps.';
+        d.textContent = WORDS ? (gl ? WORDS.gl : WORDS.oops) : gl ? 'MOTE needs WebGL2 and a graphics card the browser may use. A recent Chrome, Edge, Firefox or Safari on a computer will do.' : 'Something broke while the planet was being made. Reloading usually helps.';
         document.documentElement.classList.remove('no-title');
         document.getElementById('ui').appendChild(d);
       });
@@ -74,6 +104,13 @@
       <div id="load" role="progressbar" aria-label="Making the planet"><i></i></div>
       <p id="tag">A tiny living planet, in your hands.</p>
     </div>
+    <script>
+      if (WORDS) {
+        document.getElementById('view').setAttribute('aria-label', WORDS.view);
+        document.getElementById('load').setAttribute('aria-label', WORDS.load);
+        document.getElementById('tag').textContent = WORDS.tag;
+      }
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

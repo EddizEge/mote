@@ -2,6 +2,7 @@
 import { type Bus, type Frame, MIGHT, type ToolId } from '../contracts';
 import { len } from '../math';
 import { el, store } from './dom';
+import { t } from './text';
 
 interface Seen { looked: number; ground: number; walked: number; used: number; aloft: number; back: number; dived: number; zoom: number; calm: number; sized: boolean }
 /** What is in the visitor's hand: fingers, a mouse the game holds, or a pointer that stays free. */
@@ -11,27 +12,38 @@ interface Hint { id: string; text(hand: Hand, tool: ToolId): string; when(s: See
 interface Tip { id: string; at: string; text(tool: ToolId): string; when(s: Seen): boolean; done(s: Seen): boolean }
 
 const k = (t: string): string => `<kbd class="key">${t}</kbd>`, dot = '<i>·</i>';
-const DEED: Record<ToolId, string> = {
-  meteor: 'call down a meteor', volcano: 'raise a volcano', twister: 'let a twister loose', storm: 'gather a storm', wave: 'call a great wave', hole: 'open a black hole', life: 'make everything grow', mend: 'turn back time', feast: 'light up the night',
-  raise: 'raise the land', dig: 'sink the land', rain: 'let it rain', seed: 'plant trees',
+/** The first thing said, with a mouse and with thumbs. Whole sentences: no other language puts them together the way English does. */
+const CLICK: Record<ToolId, string> = {
+  meteor: t('Click anywhere to call down a meteor'), volcano: t('Click anywhere to raise a volcano'), twister: t('Click anywhere to let a twister loose'),
+  storm: t('Click anywhere to gather a storm'), wave: t('Click anywhere to call a great wave'), hole: t('Click anywhere to open a black hole'),
+  life: t('Click anywhere to make everything grow'), mend: t('Click anywhere to turn back time'), feast: t('Click anywhere to light up the night'),
+  raise: t('Click anywhere to raise the land'), dig: t('Click anywhere to sink the land'), rain: t('Click anywhere to let it rain'),
+  seed: t('Click anywhere to plant trees'),
+};
+const AIM: Record<ToolId, string> = {
+  meteor: t('Aim with the middle of the screen, press to drop a meteor'), volcano: t('Aim with the middle of the screen, press to raise a volcano'), twister: t('Aim with the middle of the screen, hold to let a twister loose'),
+  storm: t('Aim with the middle of the screen, hold to gather a storm'), wave: t('Aim with the middle of the screen, press to call a great wave'), hole: t('Aim with the middle of the screen, hold to open a black hole'),
+  life: t('Aim with the middle of the screen, press to make everything grow'), mend: t('Aim with the middle of the screen, press to turn back time'), feast: t('Aim with the middle of the screen, press to light up the night'),
+  raise: t('Aim with the middle of the screen, hold to raise the land'), dig: t('Aim with the middle of the screen, hold to sink the land'), rain: t('Aim with the middle of the screen, press to let it rain'),
+  seed: t('Aim with the middle of the screen, press to plant trees'),
 };
 const TIPS: Tip[] = [
-  { id: 'move', at: 'stick', text: () => 'Drag here to walk', when: () => true, done: (s) => s.walked > 4 },
-  { id: 'look', at: 'look', text: () => 'Drag here to look around', when: () => true, done: (s) => s.looked > 0.5 },
-  { id: 'power', at: 'cast', text: (t) => `Aim with the middle of the screen, ${/^(twister|storm|hole|raise|dig)$/.test(t) ? 'hold' : 'press'} to ${t === 'meteor' ? 'drop a meteor' : DEED[t]}`, when: () => true, done: (s) => s.used > 0 },
-  { id: 'down', at: 'down', text: () => 'Hold to come down', when: (s) => s.aloft > 4, done: (s) => s.dived > 0.2 || s.back > 0 },
-  { id: 'fly', at: 'jump', text: () => 'Tap to jump, hold to fly', when: (s) => s.aloft === 0 && s.ground > 12, done: (s) => s.back > 0 || s.aloft > 1.5 },
-  { id: 'zoom', at: 'away', text: () => 'Slide up to see the whole planet', when: (s) => s.ground > 18, done: (s) => s.zoom > 0.45 },
-  { id: 'size', at: 'size', text: () => 'Slide for bigger powers', when: (s) => s.used > 0, done: (s) => s.sized },
+  { id: 'move', at: 'stick', text: () => t('Drag here to walk'), when: () => true, done: (s) => s.walked > 4 },
+  { id: 'look', at: 'look', text: () => t('Drag here to look around'), when: () => true, done: (s) => s.looked > 0.5 },
+  { id: 'power', at: 'cast', text: (tool) => AIM[tool], when: () => true, done: (s) => s.used > 0 },
+  { id: 'down', at: 'down', text: () => t('Hold to come down'), when: (s) => s.aloft > 4, done: (s) => s.dived > 0.2 || s.back > 0 },
+  { id: 'fly', at: 'jump', text: () => t('Tap to jump, hold to fly'), when: (s) => s.aloft === 0 && s.ground > 12, done: (s) => s.back > 0 || s.aloft > 1.5 },
+  { id: 'zoom', at: 'away', text: () => t('Slide up to see the whole planet'), when: (s) => s.ground > 18, done: (s) => s.zoom > 0.45 },
+  { id: 'size', at: 'size', text: () => t('Slide for bigger powers'), when: (s) => s.used > 0, done: (s) => s.sized },
 ];
 /** Six sentences are all a visitor ever gets, the best one first: a power, its size, move, fly, down, leave. The rest is in the menu. */
 const HINTS: Hint[] = [
-  { id: 'power', text: (_, t) => `Click anywhere to ${DEED[t]}`, when: () => true, done: (s) => s.used > 0 },
-  { id: 'size', text: () => `Hold ${k('T')} and scroll: bigger or smaller powers`, when: (s) => s.used > 0, done: (s) => s.sized },
-  { id: 'move', text: (h) => `${k('W')}${k('A')}${k('S')}${k('D')} to walk ${dot} ${h === 'held' ? 'mouse' : /\bOPR\//.test(navigator.userAgent) ? 'wheel button or screen edge' : 'right button or screen edge'} to look`, when: () => true, done: (s) => s.walked > 5 },
-  { id: 'down', text: () => `${k('C')} to come down`, when: (s) => s.aloft > 4, done: (s) => s.dived > 0.2 || s.back > 0 }, // also for whoever hangs in the air by accident
-  { id: 'fly', text: () => `Hold ${k('Space')} to fly, ${k('C')} to come down`, when: (s) => s.aloft === 0 && s.ground > 14, done: (s) => s.back > 0 },
-  { id: 'zoom', text: () => 'Scroll out to see your whole planet', when: (s) => s.ground > 26, done: (s) => s.zoom > 0.45 },
+  { id: 'power', text: (_, tool) => CLICK[tool], when: () => true, done: (s) => s.used > 0 },
+  { id: 'size', text: () => t('Hold {T} and scroll: bigger or smaller powers', { T: k('T') }), when: (s) => s.used > 0, done: (s) => s.sized },
+  { id: 'move', text: (h) => { const p = { keys: k('W') + k('A') + k('S') + k('D'), dot }; return h === 'held' ? t('{keys} to walk {dot} mouse to look', p) : /\bOPR\//.test(navigator.userAgent) ? t('{keys} to walk {dot} wheel button or screen edge to look', p) : t('{keys} to walk {dot} right button or screen edge to look', p); }, when: () => true, done: (s) => s.walked > 5 },
+  { id: 'down', text: () => t('{C} to come down', { C: k('C') }), when: (s) => s.aloft > 4, done: (s) => s.dived > 0.2 || s.back > 0 }, // also for whoever hangs in the air by accident
+  { id: 'fly', text: () => t('Hold {Space} to fly, {C} to come down', { Space: k('Space'), C: k('C') }), when: (s) => s.aloft === 0 && s.ground > 14, done: (s) => s.back > 0 },
+  { id: 'zoom', text: () => t('Scroll out to see your whole planet'), when: (s) => s.ground > 26, done: (s) => s.zoom > 0.45 },
 ];
 
 /** quiet: the picture belongs to something else now. dives: the way down is being asked for. */

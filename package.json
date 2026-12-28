@@ -16,7 +16,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node tools/scripts/governor-test.mjs && node tools/scripts/card-test.mjs"
+    "test": "node tools/scripts/governor-test.mjs && node tools/scripts/card-test.mjs && node tools/scripts/soz-test.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

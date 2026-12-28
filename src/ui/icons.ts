@@ -1,5 +1,6 @@
 /** Hand-drawn 24 px line icons. One stroke weight, round ends, a little asymmetry so they feel drawn and not generated. */
 import type { ToolId } from '../contracts';
+import { t } from './text';
 
 const svg = (body: string, extra = ''): string =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${body}</svg>`;
@@ -32,19 +33,19 @@ export const TOOL_ICON: Record<ToolId, string> = {
 
 /** Name, one plain sentence, and the colour of the light in the explorer's lantern. */
 export const POWER: Record<ToolId, [name: string, line: string, colour: string]> = {
-  meteor: ['Meteor', 'Click, and look up', '#ff9550'],
-  volcano: ['Volcano', 'Click, then stand back', '#ff6a4a'],
-  twister: ['Twister', 'Hold, and lead it with your hand', '#cfd8c2'],
-  storm: ['Storm', 'Hold for lightning where you point', '#93b9ff'],
-  wave: ['Great wave', 'The sea steps back. Then it comes', '#56d3de'],
-  hole: ['Black hole', 'Hold, then let go', '#b897ff'],
-  life: ['Life', 'Click, and everything grows again', '#a2e070'],
-  mend: ['Rewind', 'Click the ruins: time runs backwards', '#ffd98a'],
-  feast: ['Festival', 'Night falls, and the lanterns rise', '#ffb45e'],
-  raise: ['Shape', 'Hold to raise the land, with Shift to sink it', '#e8bf84'],
-  dig: ['Sink', 'The land gives way', '#e8bf84'],
-  rain: ['Rain', 'A gentle shower', '#93b9ff'],
-  seed: ['Seed', 'Trees, by the handful', '#a2e070'],
+  meteor: [t('Meteor'), t('Click, and look up'), '#ff9550'],
+  volcano: [t('Volcano'), t('Click, then stand back'), '#ff6a4a'],
+  twister: [t('Twister'), t('Hold, and lead it with your hand'), '#cfd8c2'],
+  storm: [t('Storm'), t('Hold for lightning where you point'), '#93b9ff'],
+  wave: [t('Great wave'), t('The sea steps back. Then it comes'), '#56d3de'],
+  hole: [t('Black hole'), t('Hold, then let go'), '#b897ff'],
+  life: [t('Life'), t('Click, and everything grows again'), '#a2e070'],
+  mend: [t('Rewind'), t('Click the ruins: time runs backwards'), '#ffd98a'],
+  feast: [t('Festival'), t('Night falls, and the lanterns rise'), '#ffb45e'],
+  raise: [t('Shape'), t('Hold to raise the land, with Shift to sink it'), '#e8bf84'],
+  dig: [t('Sink'), t('The land gives way'), '#e8bf84'],
+  rain: [t('Rain'), t('A gentle shower'), '#93b9ff'],
+  seed: [t('Seed'), t('Trees, by the handful'), '#a2e070'],
 };
 
 export const ICON = {
